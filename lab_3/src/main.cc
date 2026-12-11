@@ -41,8 +41,9 @@ void Sweep(std::vector<Row>& rows, std::vector<double>& solution) {
 void Reduce(std::vector<Row>& rows, std::vector<double>& solution,
             int threads) {
   const int count = static_cast<int>(rows.size());
+  int actual_threads = 0;
 #pragma omp parallel num_threads(threads) default(none) \
-    shared(rows, solution, count)
+    shared(rows, solution, count, actual_threads)
   {
     int stride = 1;
     for (; stride < count; stride *= 2) {
@@ -64,6 +65,7 @@ void Reduce(std::vector<Row>& rows, std::vector<double>& solution,
     }
 #pragma omp single
     {
+      actual_threads = omp_get_num_threads();
       solution[0] = rows[0].rhs / rows[0].diagonal;
     }
     for (stride /= 2; stride >= 1; stride /= 2) {
@@ -77,6 +79,10 @@ void Reduce(std::vector<Row>& rows, std::vector<double>& solution,
         solution[i] = rhs / row.diagonal;
       }
     }
+  }
+  if (actual_threads != threads) {
+    throw std::runtime_error(
+        "OpenMP could not provide the requested team size");
   }
 }
 
