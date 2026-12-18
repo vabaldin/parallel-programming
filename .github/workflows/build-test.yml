@@ -12,7 +12,7 @@ concurrency:
 jobs:
   build-test:
     # arm64 runner: lab 1 SIMD code uses NEON, like the target M3 Pro.
-    runs-on: macos-15
+    runs-on: ubuntu-24.04-arm
     env:
       OMPI_MCA_rmaps_base_oversubscribe: "1"
       PRTE_MCA_rmaps_default_mapping_policy: ":oversubscribe"
@@ -22,16 +22,18 @@ jobs:
       # llvm@20 matches the local toolchain, so clang-format output is the same.
       - name: Install dependencies
         run: |
-          brew install llvm@20 libomp open-mpi
-          echo "$(brew --prefix llvm@20)/bin" >> "$GITHUB_PATH"
-          echo "CXX=$(brew --prefix llvm@20)/bin/clang++" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang-20 clang-format-20 clang-tidy-20 libomp-20-dev libopenmpi-dev openmpi-bin
+          echo "/usr/lib/llvm-20/bin" >> "$GITHUB_PATH"
+          echo "CXX=/usr/bin/clang++-20" >> "$GITHUB_ENV"
 
       - name: Configure
         id: configure
         run: cmake -S . -B build -DPP_WERROR=ON
 
       - name: Build
-        run: cmake --build build -j "$(sysctl -n hw.ncpu)"
+        run: cmake --build build --parallel "$(nproc)"
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
