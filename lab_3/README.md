@@ -15,8 +15,8 @@ $$y''=e^y,\qquad y(0)=1,\qquad y(1)=b,\qquad b=0,\ 0.1,\ \ldots,\ 1.$$
 - В таблице и на графиках суммируются минимумы по 10 повторам для каждого
   $b$. Планка погрешности времени — до суммы средних, кривые получены
   из сглаживающего сплайна в координатах $(\log p,\log T)$. Ускорение $S=T_{\text{посл}}/T_p$, эффективность $E=S/p$.
-- Замеры выполнены с Homebrew Clang 20.1.8, libomp, флагами
-  `-O3 -march=native`.
+- Машина: Apple M3 Pro, 5 производительных и 6 энергоэффективных ядер;
+  Homebrew Clang 20.1.8 (`-O3 -march=native`), libomp.
 
 ```sh
 cmake -S . -B build && cmake --build build -j && ctest --test-dir build -R lab_3
